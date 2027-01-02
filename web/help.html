@@ -223,6 +223,7 @@
       <ul>
         <li><a href="#network">Connect over your network</a></li>
         <li><a href="#bluetooth">Connect over Bluetooth</a></li>
+        <li><a href="#away">Away from your Wi-Fi</a></li>
       </ul>
     </nav>
 
@@ -252,6 +253,22 @@
       <p>It needs Chrome or Edge on Android, Windows, macOS or ChromeOS. It does not work on an iPhone or iPad. One browser is connected at a time, over Bluetooth or the network: a new sign-in takes over.</p>
       <p>After three pairings in a row without success, the bridge is not to be found for a while, longer each time. Restarting it ends the wait. If pairing fails, the setup page says how under <strong>Last pairing</strong>. After a new PIN, remove the bridge from your device&rsquo;s Bluetooth settings and connect again.</p>
       <p class="care">Choose a PIN and a password that are not easy to guess. If Bluetooth drops while a channel runs, for instance because you walk away, the page cannot stop it: the charger goes on by its own settings. Stay at the charger.</p>
+    </section>
+
+    <section id="away">
+      <h2>Away from your Wi-Fi (ESP32 bridge)</h2>
+      <p><strong>Bluetooth</strong> needs no network at all, so it is the simplest way. To use <strong>Network</strong> instead, there are two ways. Neither has been tried yet.</p>
+      <h3>The bridge&rsquo;s own Wi-Fi</h3>
+      <p>From bridge firmware 0.8, a bridge that cannot join your Wi-Fi for 30 seconds opens its own, <code>icharger-bridge-xxxx</code>. Two short presses of its <strong>BOOT</strong> button open it at any time, also beside your Wi-Fi; two more close it again. Its password is the setup page&rsquo;s password (<code>icharger-setup</code> while there is none).</p>
+      <ol>
+        <li>Once, with internet: open the editor on your phone or install it, so that it opens without internet.</li>
+        <li>Join <code>icharger-bridge-xxxx</code>. If the phone says this Wi-Fi has no internet, stay connected.</li>
+        <li>If you have not yet, open <code>http://192.168.4.1</code> and switch on <strong>Let the website use the charger over your network</strong>.</li>
+        <li>In the editor, pick <strong>Network</strong>, give <code>192.168.4.1</code>, user <code>admin</code> and the password. If no bridge answers, turn mobile data off and try again.</li>
+      </ol>
+      <p>MQTT and anything else that needs the internet does not work on this network. While anyone is on it, the bridge does not look for your Wi-Fi; once they leave, it goes back by itself.</p>
+      <h3>Your phone&rsquo;s hotspot</h3>
+      <p>Save the hotspot&rsquo;s name and password as the bridge&rsquo;s Wi-Fi (2.4 GHz), or give the hotspot the same name and password as your home Wi-Fi. Then pick <strong>Network</strong> and give the address the phone gave the bridge, which its hotspot settings may show.</p>
     </section>
   </div>
 

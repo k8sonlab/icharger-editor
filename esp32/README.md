@@ -71,10 +71,36 @@ to 32 letters, digits and hyphens). Give each bridge its own when you have more 
 **Send to MQTT** on the page is on. Switched off, the bridge needs no server: it joins the Wi-Fi, reads the charger and
 serves its page, and publishes nothing. Commands then do not work either.
 
-The page is then at the address your router gives the bridge (also in the `bridge` topic), user `admin`. When the Wi-Fi
-cannot be joined for a minute, the setup network opens again. Holding **BOOT** for five seconds erases all settings.
+The page is then at the address your router gives the bridge (also in the `bridge` topic), user `admin`. Holding
+**BOOT** for five seconds erases all settings.
 
 The page is plain HTTP, and the settings, passwords included, are stored unencrypted on the board.
+
+## Away from your Wi-Fi
+**The bridge's own Wi-Fi** (from firmware 0.8; not tried on a board). When your Wi-Fi cannot be joined for 30 seconds,
+the bridge opens `icharger-bridge-xxxx`. Its password is the setup page's password (`icharger-setup` while there is
+none). The page takes 8 to 63 characters; a longer password from an older version has to be changed at the next save,
+and until then the network keeps `icharger-setup`. A password changed while this network is open is used after a restart. The setup page is at `http://192.168.4.1`, and the editor
+reaches the charger there too, with [website control](#website-control-over-network) switched on: pick **Network** and
+give `192.168.4.1`.
+
+- This network has no internet, so MQTT does not work on it, nor does anything else that needs the internet.
+- Open the editor (or install it) once with internet, so that it opens without.
+- A phone may ask what to do with a Wi-Fi without internet: stay connected. If the editor still finds no bridge, turn
+  mobile data off.
+- While anyone is on this network the bridge does not look for your Wi-Fi. Once they leave, it looks again every 30
+  seconds and closes its own network when it has joined.
+- The bridge takes two devices at a time on it.
+- **Two short presses of BOOT** (within half a second) open it at any time, also while your Wi-Fi is there, which stays
+  connected. Two more, or a restart, close it again; without your Wi-Fi it stays open, as it is needed then.
+
+**A phone's hotspot.** Give the hotspot's name and password as the bridge's Wi-Fi (2.4 GHz). A hotspot with the same
+name and password as your home Wi-Fi is joined without changing anything. The phone then reaches the bridge at the
+address it gave it: the setup page is there, and **Network** on the editor. There is no name to use in its place, so
+look the address up in the phone's hotspot settings (not every phone shows it). With mobile data on, MQTT works with a
+server on the internet, not with one on your home network. Not tried.
+
+[Bluetooth](#bluetooth) needs no network at all.
 
 ## Updating and backup
 A new version can be sent from the setup page: **Update**, choose the `-update.bin` file of a release (after a build,
@@ -136,7 +162,8 @@ at all. It does not need website control over network. On the setup page, open *
 - Changing the PIN forgets the paired devices. Remove the bridge from the device's Bluetooth settings too.
 - One browser at a time, over Bluetooth or the network. If the link drops during a charge, the charger goes on.
 - A bridge used only over Bluetooth needs no Wi-Fi settings. Its setup page then stays on its own network,
-  `icharger-bridge-xxxx`.
+  `icharger-bridge-xxxx`,
+  with the [password of the setup page](#away-from-your-wi-fi).
 - Bluetooth shares the radio with Wi-Fi, so with it on, the website over the network answers a little more slowly.
 
 The protocol is at the top of `main/ble.c`.

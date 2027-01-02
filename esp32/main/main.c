@@ -281,11 +281,14 @@ static void bridge_task(void *unused) {
   }
 }
 
-/** A short press reads the memories; holding it for five seconds erases the settings. */
+/**
+ * One short press reads the memories, two switch the bridge's own Wi-Fi on or off; holding it for five seconds erases
+ * the settings.
+ */
 static void button_task(void *unused) {
   gpio_config_t pin = { .pin_bit_mask = 1ULL << BOOT_BUTTON, .mode = GPIO_MODE_INPUT, .pull_up_en = GPIO_PULLUP_ENABLE };
   ESP_ERROR_CHECK(gpio_config(&pin));
-  int held = 0; // in steps of 50 ms
+  int held = 0, released = 0, presses = 0; // times in steps of 50 ms
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(50));
     if (!gpio_get_level(BOOT_BUTTON)) {
@@ -293,9 +296,19 @@ static void button_task(void *unused) {
         config_erase();
         esp_restart();
       }
-    } else {
-      if (held >= 1 && held < 40) app_read_memories();
-      held = 0;
+      continue;
+    }
+    if (held >= 40) presses = 0; // held too long to count, and let go too early to erase
+    else if (held) {
+      presses++;
+      released = 0;
+    }
+    held = 0;
+    // The second press has half a second to begin.
+    if (presses && ++released > 10) {
+      if (presses == 1) app_read_memories();
+      else wifi_own_toggle();
+      presses = 0;
     }
   }
 }

@@ -27,7 +27,8 @@ static bool started_bluetooth;
 
 static bool needs_restart(void) {
   return strcmp(started_ssid, config.wifi_ssid) || strcmp(started_password, config.wifi_password) || strcmp(started_name, config.name)
-    || started_bluetooth != config.bluetooth;
+    || started_bluetooth != config.bluetooth
+    || wifi_password_waits();
 }
 
 /** Without an admin password yet, the page is open: there is nothing to protect. */
@@ -211,7 +212,7 @@ static esp_err_t page(httpd_req_t *req) {
   page_start(req);
   if (strstr(req->uri, "?saved")) chunk(req, "<p class=care role=status>Saved.</p>");
   if (needs_restart())
-    chunk(req, "<section><p class=care>The new Wi-Fi settings, device name and Bluetooth switch are used after a restart.</p>"
+    chunk(req, "<section><p class=care>The new Wi-Fi settings, device name, Bluetooth switch and password of the own Wi-Fi are used after a restart.</p>"
       "<form method=post action=/restart><button class=primary>Restart now</button></form></section>");
   chunk(req, "<section><h2>Status</h2><dl>");
   status(req, "Wi-Fi", wifi_connected() ? "connected" : "not connected", wifi_connected());
@@ -300,7 +301,7 @@ static esp_err_t page(httpd_req_t *req) {
     "your server can then send them</span></label>");
   chunk(req, GROUP_END);
   group(req, "This page", !config.admin_password[0]);
-  input(req, "Password for this page (user: admin, 8 characters or more)", "admin", "password", "", config.admin_password[0] ? "unchanged" : "required");
+  input(req, "Password for this page (user: admin, 8 to 63 characters) and for the bridge's own Wi-Fi", "admin", "password", "", config.admin_password[0] ? "unchanged" : "required");
   chunk(req, GROUP_END);
   chunk(req, "<button class=primary>Save</button></form>");
   group(req, "Backup", false);
@@ -459,7 +460,7 @@ static esp_err_t save(httpd_req_t *req) {
   if (!problem && next->mqtt && strncmp(next->mqtt_uri, "mqtt://", 7) && strncmp(next->mqtt_uri, "mqtts://", 8)) problem = "The server starts with mqtt:// or mqtts://";
   if (!problem && (!prefix || next->mqtt_prefix[prefix - 1] == '/' || strpbrk(next->mqtt_prefix, "+#"))) problem = "The prefix may not be empty, end in / or hold + or #";
   if (!problem && (next->poll_seconds < 1 || next->poll_seconds > 60)) problem = "Seconds: 1 to 60";
-  if (!problem && strlen(next->admin_password) < 8) problem = "The page password needs 8 characters or more";
+  if (!problem && (strlen(next->admin_password) < 8 || strlen(next->admin_password) > 63)) problem = "The page password needs 8 to 63 characters";
   if (!problem) {
     bool password = strcmp(next->admin_password, config.admin_password);
     bool pin = strcmp(next->ble_pin, config.ble_pin);

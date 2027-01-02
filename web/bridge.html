@@ -103,7 +103,7 @@
   <section>
     <h2>Set it up</h2>
     <ol>
-      <li>Join the Wi-Fi network <code>icharger-bridge-xxxx</code> (password <code>icharger-setup</code>).</li>
+      <li>Join the Wi-Fi network <code>icharger-bridge-xxxx</code> (password <code>icharger-setup</code> on a new board).</li>
       <li>Open <code>http://192.168.4.1</code>.</li>
       <li>Enter your 2.4 GHz Wi-Fi, MQTT server, topic prefix and a password for the page, and save. <strong>Send to MQTT</strong> is on by default; with it off, no server is needed and the bridge only serves its page.</li>
     </ol>
@@ -138,14 +138,14 @@
         <tr><th scope="row">Website control over network</th><td>Lets the editor use the charger <a href="./help.html#network">over your network</a>. Off at first</td></tr>
         <tr><th scope="row">Bluetooth</th><td>Lets the editor use the charger <a href="./help.html#bluetooth">over Bluetooth</a>, with a six-digit PIN and a name of your choice. Off at first</td></tr>
         <tr><th scope="row">Charger and time</th><td>Time server (<code>pool.ntp.org</code> unless changed), seconds between live values (1 to 60), reading the memories when a charger is plugged in, and taking <a href="#commands">MQTT commands</a></td></tr>
-        <tr><th scope="row">This page</th><td>The page&rsquo;s password, 8 characters or more</td></tr>
+        <tr><th scope="row">This page</th><td>The page&rsquo;s password, 8 to 63 characters. The bridge&rsquo;s own Wi-Fi uses it too</td></tr>
         <tr><th scope="row">Backup</th><td>Saves all settings to a file and restores them. The file holds your passwords in readable form</td></tr>
         <tr><th scope="row">Update</th><td>Installs an update image. Shown once a password is set, on a board that has room for two versions</td></tr>
       </tbody>
     </table></div>
     <p><strong>Restart the bridge</strong> is at the bottom of the page.</p>
     <h3>The BOOT button</h3>
-    <p>A short press reads the memories. Holding it for five seconds erases all settings, and the bridge opens its own Wi-Fi again.</p>
+    <p>A short press reads the memories. From firmware 0.8, two short presses open the bridge&rsquo;s own Wi-Fi, also while yours is there and stays connected; two more, or a restart, close it again. Holding it for five seconds erases all settings, and the bridge opens its own Wi-Fi again.</p>
   </section>
 
   <section id="update">
@@ -162,7 +162,7 @@
     <div class="wide"><table>
       <thead><tr><th scope="col">What you see</th><th scope="col">What to try</th></tr></thead>
       <tbody>
-        <tr><th scope="row">The page is gone from your network</th><td>After a minute without your Wi-Fi the bridge opens <code>icharger-bridge-xxxx</code> again. Join it and open <code>http://192.168.4.1</code></td></tr>
+        <tr><th scope="row">The page is gone from your network</th><td>After 30 seconds without your Wi-Fi the bridge opens <code>icharger-bridge-xxxx</code> (before firmware 0.8: after a minute). Join it, with your setup page&rsquo;s password (before 0.8: <code>icharger-setup</code>), and open <code>http://192.168.4.1</code></td></tr>
         <tr><th scope="row">Charger: none</th><td>Check the USB cable or OTG adapter, and measure 5 V on the board&rsquo;s USB-C side</td></tr>
         <tr><th scope="row">Charger: not answering</th><td>Unplug the USB cable and plug it in again</td></tr>
         <tr><th scope="row">Time: not synced</th><td>Check the Wi-Fi and the time server&rsquo;s name. On the bridge&rsquo;s own network there is no internet, so this is expected</td></tr>
